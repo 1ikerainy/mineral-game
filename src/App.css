@@ -1,0 +1,252 @@
+/* =========================================
+   ⚒️ 돌파쿵야: 콤팩트 폰트 + 배경 이미지 전체 CSS ⚒️
+   ========================================= */
+
+:root {
+  --main-bg-image: url('./assets/images/bg.png'); 
+}
+
+/* 전체 레이아웃 */
+#root { width: 100%; margin: 0 auto; }
+
+.App {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: #333;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-image: var(--main-bg-image); 
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  transition: all 0.3s ease;
+}
+
+/* 헤더 영역 */
+.App-header {
+  background-color: transparent; 
+  padding: 15px 20px; 
+  color: white;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  max-width: 1200px;
+  margin-bottom: 10px;
+}
+
+/* 🌟 제목 크기 축소 (1.5rem -> 1.1rem) */
+.header-top h1 { margin: 0; font-size: 1.1rem; color: #ecf0f1;}
+
+.status-board { display: flex; gap: 12px; }
+
+/* 🌟 상태판 글씨 크기 축소 (1.3rem -> 0.9rem) */
+.time-left, .current-score {
+  background-color: rgba(0,0,0,0.4);
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-weight: bold;
+  font-size: 0.9rem; 
+  border: 2px solid rgba(255,255,255,0.3);
+}
+
+.time-left { color: #f1c40f; }
+.time-left.hurry { color: #e74c3c; animation: pulse 1s infinite; border-color: #e74c3c; background-color: rgba(231, 76, 60, 0.2) !important; }
+.current-score { color: #2ecc71; }
+
+/* 퀴즈 컨테이너 */
+.quiz-container {
+  display: flex; align-items: center; justify-content: center; gap: 20px; 
+  max-width: 1200px; width: 100%; padding: 0 20px;
+}
+
+.player-avatar {
+  width: 200px; height: 200px; object-fit: contain;
+  filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.3)); 
+}
+
+/* 말풍선 */
+.speech-bubble {
+  position: relative; background: rgba(255, 255, 255, 0.95); color: #2c3e50;
+  border-radius: 12px; padding: 12px 20px; border: 3px dashed #3498db; 
+  text-align: left; box-shadow: 0 4px 10px rgba(0,0,0,0.2); min-width: 260px; 
+}
+
+.speech-bubble::before {
+  content: ""; position: absolute; left: -15px; top: 50%; transform: translateY(-50%);
+  border-width: 10px 15px 10px 0; border-style: solid;
+  border-color: transparent rgba(255, 255, 255, 0.95) transparent transparent;
+}
+
+/* 🌟 말풍선 안내 문구 축소 (1.1rem -> 0.75rem) */
+.bubble-instruction { font-size: 0.75rem; font-weight: bold; opacity: 0.8; margin-bottom: 4px; display: block;}
+/* 🌟 암석 이름 크기 축소 (2.5rem -> 1.9rem) */
+.target-rock-name { margin: 3px 0 0 0; font-size: 1.9rem; color: #e74c3c; text-shadow: 1px 1px 2px rgba(0,0,0,0.1); font-weight: 900; text-align: center;}
+
+/* 메인 게임 컨테이너 */
+.game-container {
+  display: flex; flex-wrap: wrap; gap: 15px; padding: 20px; max-width: 1100px; margin: 0 auto; align-items: flex-start;
+}
+
+.left-panel { flex: 2; display: flex; flex-direction: column; gap: 15px; min-width: 300px; }
+.combination-section { flex: 1; min-width: 280px; position: sticky; top: 20px; }
+
+section {
+  background-color: white; padding: 15px; border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1); border: 1px solid #e1e8ed;
+}
+
+/* 🌟 섹션 소제목 크기 축소 (1.2rem -> 0.85rem) */
+h3 { margin-top: 0; padding-bottom: 8px; border-bottom: 2px solid #ecf0f1; color: #2c3e50; font-size: 0.85rem; }
+
+.mineral-grid { 
+  display: grid; 
+  grid-template-columns: repeat(3, 1fr); 
+  gap: 12px; 
+}
+
+/* 광물 카드 */
+.mineral-card {
+  display: flex; align-items: flex-end; justify-content: center; padding: 0; border-radius: 10px; 
+  border: 4px solid transparent; cursor: pointer; transition: all 0.2s ease;
+  aspect-ratio: 1 / 1; width: 100%; height: auto; background-position: center; background-repeat: no-repeat;
+  overflow: hidden; position: relative;
+}
+
+.mineral-card:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+.mineral-card:disabled { opacity: 0.7; cursor: not-allowed; }
+.mineral-card.selected { border-color: #e74c3c; box-shadow: 0 0 15px rgba(231, 76, 60, 0.5); transform: scale(0.98); }
+
+.mineral-name-wrapper { background-color: rgba(255, 255, 255, 0.75); width: 100%; padding: 6px 0; text-align: center; }
+/* 🌟 광물 이름 크기 축소 (1rem -> 0.75rem) */
+.mineral-name { font-weight: bold; color: #2c3e50; font-size: 0.75rem; text-shadow: 1px 1px 0 rgba(255,255,255,0.5); }
+
+/* 환경 버튼 */
+.cooling-buttons { display: flex; flex-direction: column; gap: 8px; }
+.cooling-btn {
+  padding: 12px; border: 2px solid #bdc3c7; border-radius: 8px; background-color: #ecf0f1;
+  /* 🌟 버튼 글씨 크기 축소 (1rem -> 0.75rem) */
+  font-size: 0.75rem; font-weight: bold; cursor: pointer; transition: all 0.2s; text-align: left;
+}
+.cooling-btn:hover:not(:disabled) { background-color: #e0e6ed; }
+.cooling-btn.active { background-color: #3498db; color: white; border-color: #2980b9; }
+
+/* 조합대 */
+.workbench {
+  background-color: #f8f9fa; border: 2px solid #bdc3c7; border-radius: 8px; padding: 15px; 
+  margin-bottom: 15px; min-height: 120px; display: flex; flex-direction: column; gap: 12px;
+}
+
+.selected-minerals-display { display: flex; flex-wrap: wrap; gap: 6px; min-height: 35px; }
+
+.badge {
+  display: flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 15px; font-weight: bold; 
+  /* 🌟 배지 폰트 축소 (0.9rem -> 0.7rem) */
+  font-size: 0.7rem; border: 1px solid rgba(0,0,0,0.1); animation: popIn 0.2s ease;
+}
+
+.workbench-mineral-img { width: 16px; height: 16px; object-fit: contain; }
+
+.selected-cooling-display {
+  background-color: rgba(52, 152, 219, 0.1); padding: 8px; border-radius: 6px; border-left: 4px solid #3498db;
+  /* 🌟 환경 설명 텍스트 축소 */
+  font-size: 0.75rem;
+}
+
+/* 피드백 박스 */
+.feedback-box { 
+  padding: 12px; border-radius: 8px; margin-bottom: 15px; font-weight: bold; text-align: center; line-height: 1.4; 
+  min-height: 70px; display: flex; align-items: center; justify-content: center; word-break: keep-all; 
+  /* 🌟 피드백 문구 축소 */
+  font-size: 0.8rem;
+}
+.feedback-box.idle { background-color: #ecf0f1; color: #7f8c8d; }
+.feedback-box.error { background-color: #fadbd8; color: #c0392b; border: 1px solid #e74c3c; animation: shake 0.4s; }
+.feedback-box.success { background-color: #d5f5e3; color: #27ae60; border: 1px solid #2ecc71; }
+
+.submit-btn, .next-quiz-btn {
+  width: 100%; padding: 12px; font-size: 0.9rem; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; transition: all 0.2s;
+}
+.submit-btn { background-color: #2ecc71; color: white; }
+.submit-btn:hover { background-color: #27ae60; }
+.next-quiz-btn { background-color: #9b59b6; color: white; box-shadow: 0 4px 15px rgba(155, 89, 182, 0.4); }
+.next-quiz-btn:hover { background-color: #8e44ad; transform: translateY(-2px); }
+
+/* 시작/종료 화면 */
+.full-screen {
+  justify-content: center; align-items: center;
+  background-color: rgba(0, 0, 0, 0.65); 
+}
+
+.center-card {
+  background-color: white; padding: 30px 40px; border-radius: 20px; text-align: center;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.5); animation: popIn 0.5s ease; max-width: 450px;
+}
+
+/* 🌟 모달 텍스트 축소 */
+.center-card h1 { color: #2c3e50; font-size: 1.6rem; margin-bottom: 8px; }
+.center-card p { font-size: 0.9rem; color: #7f8c8d; margin-bottom: 15px; }
+
+.rules-list { text-align: left; background-color: #f8f9fa; padding: 15px 15px 15px 35px; border-radius: 10px; margin-bottom: 20px; color: #34495e; line-height: 1.5; font-size: 0.8rem; }
+
+.start-btn { padding: 12px 35px; font-size: 1.1rem; font-weight: bold; background-color: #e74c3c; color: white; border: none; border-radius: 30px; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 15px rgba(231, 76, 60, 0.4); }
+.start-btn:hover { background-color: #c0392b; transform: scale(1.05); }
+
+/* 게임 종료 화면 */
+.end-card { background: white; }
+.final-score-display { margin: 10px 0; }
+/* 🌟 최종 점수 축소 (4.5rem -> 3.5rem) */
+.score-text { font-size: 3.5rem; font-weight: 900; color: #f39c12; margin: 0; text-shadow: 2px 2px 4px rgba(0,0,0,0.1); }
+
+.result-character { display: flex; flex-direction: column; align-items: center; margin: 15px 0 25px 0; background-color: #f8f9fa; padding: 15px; border-radius: 15px; border: 2px dashed #bdc3c7; }
+.result-image { width: 130px; height: 130px; object-fit: contain; margin-bottom: 12px; animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); filter: drop-shadow(0px 5px 10px rgba(0,0,0,0.15)); }
+/* 🌟 결과 메시지 축소 (1.6rem -> 1.3rem) */
+.result-message { font-size: 1.3rem !important; font-weight: 800; color: #2c3e50 !important; margin: 0 !important; }
+
+/* =========================================
+   🌟 피버 타임(Fever Time) 🌟
+   ========================================= */
+
+.fever-mode-bg { 
+  background-color: transparent !important;
+  background: linear-gradient(rgba(231, 76, 60, 0.5), rgba(192, 57, 43, 0.8)), var(--main-bg-image) !important; 
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  background-attachment: fixed !important;
+}
+
+.fever-header { border-bottom: 5px solid #f1c40f; }
+.speech-bubble.fever-bubble { background: #fff9c4; border-color: #f39c12; box-shadow: 0 0 20px rgba(243, 156, 18, 0.4); }
+.speech-bubble.fever-bubble::before { border-color: transparent #fff9c4 transparent transparent; }
+
+.fever-timer { color: white !important; border-color: white !important; background-color: rgba(231, 76, 60, 0.8) !important; animation: shake 0.5s infinite; }
+/* 🌟 피버 타이틀 축소 */
+.fever-title { color: white; text-align: center; margin-top: 0; font-size: 1.1rem; animation: popIn 0.3s ease; text-shadow: 1px 1px 2px rgba(0,0,0,0.5); }
+
+.fever-grid { grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.fever-card { border: 3px dashed #e67e22; box-shadow: inset 0 0 10px rgba(241, 196, 15, 0.5); transition: transform 0.05s ease; }
+.fever-card:active { transform: scale(0.85) !important; box-shadow: 0 0 15px #e67e22 !important; border-style: solid; }
+
+.fever-text-wrapper { background-color: rgba(230, 126, 34, 0.8) !important; padding: 4px 0; }
+.fever-text { color: white !important; text-shadow: none !important; font-size: 0.7rem !important; }
+
+.fever-overlay { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; background: linear-gradient(135deg, #f39c12 0%, #e74c3c 100%); color: white; border: none; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+/* 🌟 피버 텍스트 축소 */
+.fever-overlay h2 { color: white; font-size: 2.2rem; margin-bottom: 8px; border: none; animation: pulse 0.5s infinite alternate; }
+.fever-overlay p { font-size: 1.0rem; opacity: 0.9; }
+
+/* 애니메이션 */
+@keyframes popIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+@keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.6; } 100% { opacity: 1; } }
+.fade-in { animation: popIn 0.4s ease; }
+.shake-animation { animation: shake 0.5s infinite; }
