@@ -10,7 +10,6 @@ import calciteImg from './assets/images/calcite.png';
 import magnetiteImg from './assets/images/magnetite.png'; 
 import playerImg from './assets/images/player.png';
 
-// 🌟 결과 화면용 플레이어 이미지를 추가로 import 합니다.
 import player2Img from './assets/images/player2.png';
 import player3Img from './assets/images/player3.png';
 
@@ -45,6 +44,8 @@ function App() {
   const [isFeverTime, setIsFeverTime] = useState(false);
   const [feverTriggers, setFeverTriggers] = useState([]); 
   const [feverEndTime, setFeverEndTime] = useState(null); 
+
+  const [mineralOrder, setMineralOrder] = useState(Object.keys(MINERAL_DATA).filter(k => k !== 'magnetite'));
 
   useEffect(() => {
     let timer;
@@ -89,6 +90,15 @@ function App() {
     generateRandomQuiz();
   };
 
+  const shuffleMinerals = () => {
+    const keys = Object.keys(MINERAL_DATA).filter(key => key !== 'magnetite');
+    for (let i = keys.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [keys[i], keys[j]] = [keys[j], keys[i]];
+    }
+    setMineralOrder(keys);
+  };
+
   const generateRandomQuiz = () => {
     let randomIndex;
     do {
@@ -96,6 +106,7 @@ function App() {
     } while (currentQuiz && ROCK_RECIPES[randomIndex].id === currentQuiz.id);
     
     setCurrentQuiz(ROCK_RECIPES[randomIndex]);
+    shuffleMinerals();
     resetBoard();
   };
 
@@ -134,7 +145,6 @@ function App() {
     const isCorrectEnv = selectedEnv === currentQuiz.env;
 
     if (isCorrectMinerals && isCorrectEnv) {
-      // 🌟 문제 정답 시 10점 획득으로 변경!
       setScore(prev => prev + 10);
       setFeedback({ status: `success`, message: `🎉 정답! ${currentQuiz.desc}인 ${currentQuiz.name} 완성! (+10점) 🎉` });
     } else if (!isCorrectMinerals && isCorrectEnv) {
@@ -163,33 +173,20 @@ function App() {
     );
   }
 
-  // 🌟 게임 종료 화면 전면 수정 (이미지 분기 처리 및 문구 변경)
   if (gameState === 'end') {
-    const isHighscore = score >= 200; // 200점 이상인지 판별
-
+    const isHighscore = score >= 200;
     return (
       <div className="App full-screen">
         <div className="center-card end-card">
           <h1>⏰ 시간 종료! ⏰</h1>
           <p>당신의 최종 기록은...</p>
-          
-          {/* 점수 표시 (트로피 이모지 제거) */}
           <div className="final-score-display">
             <h2 className="score-text">{score}점</h2>
           </div>
-          
-          {/* 점수에 따른 결과 이미지 및 문구 표시 */}
           <div className="result-character">
-            <img 
-              src={isHighscore ? player2Img : player3Img} 
-              alt={isHighscore ? "성공한 플레이어" : "실패한 플레이어"} 
-              className="result-image"
-            />
-            <p className="result-message">
-              {isHighscore ? '당신은 진정한 돌파쿵야!' : '당신.. 돌이세요?'}
-            </p>
+            <img src={isHighscore ? player2Img : player3Img} alt="결과" className="result-image" />
+            <p className="result-message">{isHighscore ? '당신은 진정한 돌파쿵야!' : '당신.. 돌이세요?'}</p>
           </div>
-
           <button className="start-btn" onClick={startGame}>다시 도전하기 ↻</button>
         </div>
       </div>
@@ -219,7 +216,6 @@ function App() {
         
         <div className="quiz-container">
           <img src={playerImg} alt="Player" className={`player-avatar ${isFeverTime ? 'shake-animation' : ''}`} />
-          
           <div className={`speech-bubble fade-in ${isFeverTime ? 'fever-bubble' : ''}`}>
             {isFeverTime ? (
               <>
@@ -248,15 +244,13 @@ function App() {
                       key={`fever-${idx}`}
                       className="mineral-card fever-card"
                       onMouseDown={handleFeverClick} 
-                      style={{ 
-                        backgroundImage: `url(${MINERAL_DATA.magnetite.image})`,
-                        backgroundColor: '#ffecb3',
-                        backgroundSize: 'contain'
-                      }}
                     >
-                      <div className="mineral-name-wrapper fever-text-wrapper">
-                        <span className="mineral-name fever-text">철광석 +1</span>
-                      </div>
+                      {/* 피버 타임 전용 철광석 이미지 영역 */}
+                      <div className="mineral-image-area" style={{ 
+                        backgroundImage: `url(${MINERAL_DATA.magnetite.image})`,
+                        backgroundSize: 'contain' 
+                      }}></div>
+                      <div className="mineral-name-area">철광석 +1</div>
                     </button>
                   ))}
                 </div>
@@ -265,28 +259,25 @@ function App() {
               <>
                 <h3>1. 광물 선택 (필요한 광물 모두 클릭)</h3>
                 <div className="mineral-grid">
-                  {Object.keys(MINERAL_DATA)
-                    .filter(key => key !== 'magnetite')
-                    .map((key) => {
+                  {mineralOrder.map((key) => {
                     const mineral = MINERAL_DATA[key];
                     const isSelected = selectedMinerals.includes(key);
                     const isLargeImg = key === 'calcite';
-
                     return (
                       <button
                         key={key}
                         className={`mineral-card ${isSelected ? 'selected' : ''}`}
                         onClick={() => toggleMineral(key)}
-                        style={{ 
-                          backgroundImage: `url(${mineral.image})`,
-                          backgroundColor: isSelected ? 'rgba(255,255,255,0.7)' : mineral.color,
-                          backgroundSize: isLargeImg ? 'contain' : '70% contain'
-                        }}
+                        style={{ backgroundColor: isSelected ? 'rgba(255,255,255,0.7)' : mineral.color }}
                         disabled={feedback.status === 'success'}
                       >
-                        <div className="mineral-name-wrapper">
-                          <span className="mineral-name">{mineral.name}</span>
-                        </div>
+                        {/* 🌟 원하시는 비율(작게)로 이미지를 배치하는 영역 🌟 */}
+                        <div className="mineral-image-area" style={{ 
+                          backgroundImage: `url(${mineral.image})`,
+                          backgroundSize: isLargeImg ? 'contain' : '70% contain'
+                        }}></div>
+                        {/* 🌟 원하시는 비율(넓게)로 이름을 배치하는 영역 🌟 */}
+                        <div className="mineral-name-area">{mineral.name}</div>
                       </button>
                     );
                   })}
@@ -299,27 +290,9 @@ function App() {
             <section className="cooling-section fade-in">
               <h3>2. 생성 환경 (냉각/퇴적) 선택</h3>
               <div className="cooling-buttons">
-                <button 
-                  className={`cooling-btn ${selectedEnv === 'fast' ? 'active' : ''}`}
-                  onClick={() => setSelectedEnv('fast')}
-                  disabled={feedback.status === 'success'}
-                >
-                  🌋 지표면 (빠르게 냉각)
-                </button>
-                <button 
-                  className={`cooling-btn ${selectedEnv === 'slow' ? 'active' : ''}`}
-                  onClick={() => setSelectedEnv('slow')}
-                  disabled={feedback.status === 'success'}
-                >
-                  ⛰️ 지하 깊은 곳 (천천히 냉각)
-                </button>
-                <button 
-                  className={`cooling-btn ${selectedEnv === 'sedimentary' ? 'active' : ''}`}
-                  onClick={() => setSelectedEnv('sedimentary')}
-                  disabled={feedback.status === 'success'}
-                >
-                  🌊 물밑 (퇴적 작용)
-                </button>
+                <button className={`cooling-btn ${selectedEnv === 'fast' ? 'active' : ''}`} onClick={() => setSelectedEnv('fast')} disabled={feedback.status === 'success'}>🌋 지표면 (빠르게 냉각)</button>
+                <button className={`cooling-btn ${selectedEnv === 'slow' ? 'active' : ''}`} onClick={() => setSelectedEnv('slow')} disabled={feedback.status === 'success'}>⛰️ 지하 깊은 곳 (천천히 냉각)</button>
+                <button className={`cooling-btn ${selectedEnv === 'sedimentary' ? 'active' : ''}`} onClick={() => setSelectedEnv('sedimentary')} disabled={feedback.status === 'success'}>🌊 물밑 (퇴적 작용)</button>
               </div>
             </section>
           )}
@@ -346,18 +319,13 @@ function App() {
                  selectedEnv === 'sedimentary' ? '물밑 (퇴적 작용)' : '미선택'}
               </div>
             </div>
-
-            <div className={`feedback-box ${feedback.status}`}>
-              {feedback.message}
-            </div>
-
+            {/* 🌟 피드백 박스와 버튼 영역 🌟 */}
+            <div className={`feedback-box ${feedback.status}`}>{feedback.message}</div>
             <div className="control-buttons">
               {feedback.status !== 'success' ? (
                 <button className="submit-btn" onClick={checkAnswer}>정답 확인하기</button>
               ) : (
-                <button className="next-quiz-btn fade-in" onClick={generateRandomQuiz}>
-                  다음 문제로 넘어가기 ➔
-                </button>
+                <button className="next-quiz-btn fade-in" onClick={generateRandomQuiz}>다음 문제로 넘어가기 ➔</button>
               )}
             </div>
           </section>
